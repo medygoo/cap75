@@ -955,3 +955,116 @@ a { color: var(--proj); }
 [data-theme='dark'] .month-label {
   color: #e8eef7;
 }
+
+/* === Couleurs Rouge (Dépenses), Bleu (Projets), Jaune (Épargne) & Cartes verticales riches === */
+:root {
+  --dep: #dc2626;
+  --proj: #1261b5;
+  --epar: #eab308;
+}
+
+.stats-vertical {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 620px) {
+  .stats-vertical {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stats-vertical .stat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-left: 5px solid #16845b;
+  border-radius: 14px;
+}
+.stats-vertical .stat.dep {
+  border-left-color: #dc2626;
+}
+.stats-vertical .stat.proj {
+  border-left-color: #1261b5;
+}
+.stats-vertical .stat.epar {
+  border-left-color: #eab308;
+}
+
+.stat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stat-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: rgba(22, 132, 91, 0.12);
+  color: #11633f;
+}
+.stat-badge.dep {
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+}
+.stat-badge.proj {
+  background: rgba(18, 97, 181, 0.12);
+  color: #1261b5;
+}
+.stat-badge.epar {
+  background: rgba(234, 179, 8, 0.2);
+  color: #926204;
+}
+
+.stat-bar {
+  height: 7px;
+  border-radius: 99px;
+  background: #e9eef5;
+  overflow: hidden;
+}
+.stat-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stat.dep .stat-bar i {
+  background: #dc2626;
+}
+.stat.proj .stat-bar i {
+  background: #1261b5;
+}
+.stat.epar .stat-bar i {
+  background: #eab308;
+}
+
+.stat-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #687891;
+}
+
+[data-theme='dark'] .stat-bar {
+  background: #1d2f49;
+}
+[data-theme='dark'] .stat-badge {
+  color: #7ee2ba;
+}
+[data-theme='dark'] .stat-badge.dep {
+  color: #ff9ba3;
+}
+[data-theme='dark'] .stat-badge.proj {
+  color: #8cc2ff;
+}
+[data-theme='dark'] .stat-badge.epar {
+  color: #fde047;
+}

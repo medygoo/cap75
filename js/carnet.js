@@ -5,7 +5,7 @@
    - Règles personnalisables héritées du profil CAP FIN
    - Modales propres (zéro prompt/alert/confirm), icônes SVG, CSP strict
    ============================================================ */
-/* global Blob, URL, atob, TextDecoder, navigator */
+/* global Blob, URL, atob, TextDecoder, navigator, FormData */
 
 (function () {
   'use strict';
@@ -241,6 +241,9 @@
               <div class="cb-card cb-metric"><small>Épargne</small><strong id="cb-mSavings">${money(0)}</strong></div>
             </div>
 
+            <div class="cb-section-title">Mes caisses ($, FC, €)</div>
+            <div class="cb-guidance-grid" id="cb-caisses"></div>
+
             <div class="cb-section-title">Vos repères en valeur (${rules.depensesMax} / ${rules.projetsMax} / ${rules.epargneMin})</div>
             <div class="cb-guidance-grid">
               <div class="cb-guidance-card cb-expense-guide">
@@ -263,11 +266,11 @@
             <div class="cb-card">
               <div class="cb-row"><strong>Répartition réelle</strong><span class="cb-pill" id="cb-budgetStatus">En attente de données</span></div>
               <div class="cb-row"><span>Dépenses</span><strong id="cb-pExpenses">0 %</strong></div>
-              <div class="cb-bar"><span id="cb-bExpenses" style="width:0%"></span></div>
+              <div class="cb-bar"><span id="cb-bExpenses" style="width:0%;background:#dc2626"></span></div>
               <div class="cb-row"><span>Projets</span><strong id="cb-pProjects">0 %</strong></div>
-              <div class="cb-bar"><span id="cb-bProjects" style="width:0%;background:#dba91d"></span></div>
+              <div class="cb-bar"><span id="cb-bProjects" style="width:0%;background:#1261b5"></span></div>
               <div class="cb-row"><span>Épargne</span><strong id="cb-pSavings">0 %</strong></div>
-              <div class="cb-bar"><span id="cb-bSavings" style="width:0%;background:#16845b"></span></div>
+              <div class="cb-bar"><span id="cb-bSavings" style="width:0%;background:#eab308"></span></div>
               <div class="cb-row"><span>Reste non affecté</span><strong id="cb-mRemaining">${money(0)}</strong></div>
               <p class="cb-muted">Vos saisies sont synchronisées en temps réel avec CAP FIN (Supabase) et converties automatiquement au taux du jour.</p>
             </div>
@@ -739,6 +742,25 @@
       byId('cb-mProjects').textContent = money(x.projects);
       byId('cb-mSavings').textContent = money(x.savings);
       byId('cb-mRemaining').textContent = money(x.remaining);
+
+      const balMap = F.balances(S.accounts || [], S.operations || [], rates);
+      const caissesEl = byId('cb-caisses');
+      if (caissesEl) {
+        const curCards = [
+          { code: 'USD', label: 'Caisse Dollars ($)' },
+          { code: 'CDF', label: 'Caisse Francs (FC)' },
+          { code: 'EUR', label: 'Caisse Euros (€)' }
+        ];
+        caissesEl.innerHTML = curCards
+          .map(({ code, label }) => {
+            const sum = (S.accounts || [])
+              .filter((a) => !a.archived && a.currency === code)
+              .reduce((s, a) => s + (Number(balMap[a.id]) || 0), 0);
+            const equiv = code !== displayCur ? `<div class="cb-muted">≈ ${money(toDisplay(sum, code))}</div>` : '<div class="cb-muted">Devise affichée</div>';
+            return `<div class="cb-card cb-metric"><small>${label}</small><strong>${formatCur(sum, code)}</strong>${equiv}</div>`;
+          })
+          .join('');
+      }
 
       const ep = pct(x.expenses, x.income);
       const pp = pct(x.projects, x.income);

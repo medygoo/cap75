@@ -40,6 +40,11 @@ export async function signUp(page, { name = 'Test Cap75', email = uniqueEmail(),
   await page.locator('input[name=confirm]').fill(PASSWORD);
   await page.getByRole('button', { name: 'Créer mon compte' }).click();
   if (expect === 'dashboard') {
+    await page.locator('#cb-app, #sync-badge').first().waitFor({ state: 'attached', timeout: 15000 });
+    const switchBtn = page.locator('[data-action="switch-mode"][data-mode="capfin"]').first();
+    if (await switchBtn.isVisible().catch(() => false)) {
+      await switchBtn.click();
+    }
     await page.locator('#sync-badge').waitFor({ state: 'attached', timeout: 15000 });
   }
   return email;

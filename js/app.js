@@ -447,9 +447,17 @@
         display_name: (S.profile && S.profile.display_name) || meta.display_name || emailName()
       }));
     }
-    if (!S.accounts.length) {
-      D.save('accounts', { id: F.uuid(), name: 'Caisse', kind: 'cash', currency: base(), opening_balance: 0, archived: false });
-    }
+    const defaultCaisses = [
+      { currency: 'USD', name: 'Caisse ($)' },
+      { currency: 'CDF', name: 'Caisse (FC)' },
+      { currency: 'EUR', name: 'Caisse (€)' }
+    ];
+    defaultCaisses.forEach(({ currency, name }) => {
+      const hasCur = S.accounts.some((a) => !a.archived && a.currency === currency);
+      if (!hasCur) {
+        D.save('accounts', { id: F.uuid(), name, kind: 'cash', currency, opening_balance: 0, archived: false });
+      }
+    });
   }
 
   function emailName() {
@@ -1103,14 +1111,43 @@
       .filter((x) => x.pr.status === 'En cours')
       .slice(0, 3);
 
+    const rules = S.profile.rules || { depensesMax: 75, projetsMax: 15, epargneMin: 10 };
+    const depCap = t.revenus * (rules.depensesMax / 100);
+    const projCap = t.revenus * (rules.projetsMax / 100);
+    const eparGoal = t.revenus * (rules.epargneMin / 100);
+    const depPct = t.revenus ? Math.round((t.depenses / t.revenus) * 100) : 0;
+    const projPct = t.revenus ? Math.round((t.projets / t.revenus) * 100) : 0;
+    const eparPct = t.revenus ? Math.round((t.epargne / t.revenus) * 100) : 0;
+    const revCount = monthOps.filter((o) => o.type === 'Revenu').length;
+    const depCount = monthOps.filter((o) => o.type === 'Dépense').length;
+
     return `
       ${capBlock(t, rc)}
       ${alertsBlock()}
-      <section class="stats-row">
-        <div class="stat rev"><span class="label">Revenus</span><span class="value num">${fmt(t.revenus)}</span>${deltaTag(cmp.revenus, true)}</div>
-        <div class="stat dep"><span class="label">Dépenses</span><span class="value num">${fmt(t.depenses)}</span>${deltaTag(cmp.depenses, false)}</div>
-        <div class="stat proj"><span class="label">Projets</span><span class="value num">${fmt(t.projets)}</span>${deltaTag(cmp.projets, true)}</div>
-        <div class="stat epar"><span class="label">Épargne</span><span class="value num">${fmt(t.epargne)}</span>${deltaTag(cmp.epargne, true)}</div>
+      <section class="stats-row stats-vertical">
+        <div class="stat rev">
+          <div class="stat-head"><span class="label">Revenus</span><span class="stat-badge">${revCount} entrée(s)</span></div>
+          <span class="value num">${fmt(t.revenus)}</span>
+          <div class="stat-meta">${deltaTag(cmp.revenus, true)}<span>Taux : 1 $ = ${Math.round(cdfRate()).toLocaleString('fr-FR')} FC</span></div>
+        </div>
+        <div class="stat dep">
+          <div class="stat-head"><span class="label">Dépenses</span><span class="stat-badge dep">${depPct} % / ${rules.depensesMax} %</span></div>
+          <span class="value num">${fmt(t.depenses)}</span>
+          <div class="stat-bar"><i style="width:${Math.min(100, depPct)}%"></i></div>
+          <div class="stat-meta">${deltaTag(cmp.depenses, false)}<span>${depCount} op. · Reste : ${fmt(Math.max(0, depCap - t.depenses))}</span></div>
+        </div>
+        <div class="stat proj">
+          <div class="stat-head"><span class="label">Projets</span><span class="stat-badge proj">${projPct} % / ${rules.projetsMax} %</span></div>
+          <span class="value num">${fmt(t.projets)}</span>
+          <div class="stat-bar"><i style="width:${Math.min(100, projPct)}%"></i></div>
+          <div class="stat-meta">${deltaTag(cmp.projets, true)}<span>${activeProjects.length} actif(s) · Repère : ${fmt(projCap)}</span></div>
+        </div>
+        <div class="stat epar">
+          <div class="stat-head"><span class="label">Épargne</span><span class="stat-badge epar">${eparPct} % / ${rules.epargneMin} %</span></div>
+          <span class="value num">${fmt(t.epargne)}</span>
+          <div class="stat-bar"><i style="width:${Math.min(100, eparPct)}%"></i></div>
+          <div class="stat-meta">${deltaTag(cmp.epargne, true)}<span>Objectif : ${fmt(eparGoal)}</span></div>
+        </div>
       </section>
       <div class="split">
         <div class="stack" style="gap:20px">
@@ -1254,15 +1291,16 @@
 
   function openOperationModal(id, opts) {
     const existing = id ? S.operations.find((o) => o.id === id) : null;
-    const first = activeAccounts()[0] || {};
+    const defaultCur = entryCurrency() !== 'auto' ? entryCurrency() : base();
+    const matchAcc = activeAccounts().find((a) => a.currency === defaultCur) || activeAccounts()[0] || {};
     const o = existing
       ? Object.assign({}, existing)
       : Object.assign(
           {
             type: 'Dépense',
-            currency: entryCurrency() !== 'auto' ? entryCurrency() : first.currency || base(),
+            currency: defaultCur,
             date: F.inMonth({ date: today() }, ui.month) ? today() : `${ui.month}-01`,
-            account_id: first.id,
+            account_id: matchAcc.id,
             amount: ''
           },
           opts || {}
