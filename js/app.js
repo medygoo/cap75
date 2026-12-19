@@ -421,7 +421,8 @@
     if (ui.entering) return;
     ui.entering = true;
     ui.session = session;
-    ui.mode = 'carnet';
+    const savedMode = sessionStorage.getItem('capfin-mode');
+    ui.mode = savedMode === 'capfin' || savedMode === 'carnet' ? savedMode : 'carnet';
     ui.lastActivity = Date.now();
     root().innerHTML = '<div class="splash">Chargement de vos comptes…</div>';
     try {
@@ -448,7 +449,7 @@
       }));
     }
     const defaultCaisses = [
-      { currency: 'USD', name: 'Caisse ($)' },
+      { currency: 'USD', name: 'Caisse' },
       { currency: 'CDF', name: 'Caisse (FC)' },
       { currency: 'EUR', name: 'Caisse (€)' }
     ];
@@ -507,6 +508,7 @@
     }
     ui.session = null;
     ui.authMode = 'signin';
+    sessionStorage.removeItem('capfin-mode');
     closeModal();
     renderAuth();
   }
@@ -2290,6 +2292,7 @@
       case 'signout': return doSignOut();
       case 'switch-mode': {
         ui.mode = el.dataset.mode === 'capfin' ? 'capfin' : 'carnet';
+        sessionStorage.setItem('capfin-mode', ui.mode);
         closeModal();
         renderApp();
         window.scrollTo(0, 0);

@@ -227,10 +227,11 @@
 
           <section id="cb-dashboard">
             <div id="cb-onboarding" class="cb-onboard cb-hidden">
-              <div>
+              <div class="cb-onboard-head">
                 <strong>Commencez en 10 secondes</strong>
-                <p class="cb-muted">Ajoutez votre premier revenu du mois (en $, FC ou €) pour activer vos repères ${rules.depensesMax} / ${rules.projetsMax} / ${rules.epargneMin} et synchroniser avec CAP FIN.</p>
+                <button type="button" class="cb-close-x" data-cb-close="onboarding" aria-label="Fermer ce message" title="Fermer">×</button>
               </div>
+              <p class="cb-muted">Ajoutez votre premier revenu du mois (en $, FC ou €) pour activer vos repères ${rules.depensesMax} / ${rules.projetsMax} / ${rules.epargneMin} et synchroniser avec CAP FIN.</p>
               <button type="button" class="cb-btn gold" data-cb-go="transactions">${ico('plus')} Ajouter un revenu</button>
             </div>
 
@@ -283,7 +284,10 @@
           </section>
 
           <section id="cb-transactions" class="cb-hidden">
-            <div class="cb-section-title">Ajouter une opération</div>
+            <div class="cb-section-head">
+              <div class="cb-section-title">Ajouter une opération</div>
+              <button type="button" class="cb-close-x" data-cb-go="dashboard" aria-label="Fermer et revenir à l’accueil" title="Fermer">×</button>
+            </div>
             <div class="cb-card">
               <form id="cb-transactionForm" class="cb-form">
                 <div>
@@ -352,7 +356,10 @@
           </section>
 
           <section id="cb-projects" class="cb-hidden">
-            <div class="cb-section-title">Créer un projet</div>
+            <div class="cb-section-head">
+              <div class="cb-section-title">Créer un projet</div>
+              <button type="button" class="cb-close-x" data-cb-go="dashboard" aria-label="Fermer et revenir à l’accueil" title="Fermer">×</button>
+            </div>
             <div class="cb-card">
               <form id="cb-projectForm" class="cb-form">
                 <div class="cb-full">
@@ -736,7 +743,8 @@
 
     function render() {
       const x = totals();
-      byId('cb-onboarding').classList.toggle('cb-hidden', x.t.length > 0);
+      const onboardDismissed = sessionStorage.getItem('cb-onboard-closed') === '1';
+      byId('cb-onboarding').classList.toggle('cb-hidden', x.t.length > 0 || onboardDismissed);
       byId('cb-mIncome').textContent = money(x.income);
       byId('cb-mExpenses').textContent = money(x.expenses);
       byId('cb-mProjects').textContent = money(x.projects);
@@ -1096,6 +1104,14 @@
     };
 
     appEl.addEventListener('click', async (e) => {
+      const closeBtn = e.target.closest('[data-cb-close]');
+      if (closeBtn) {
+        if (closeBtn.dataset.cbClose === 'onboarding') {
+          sessionStorage.setItem('cb-onboard-closed', '1');
+          byId('cb-onboarding').classList.add('cb-hidden');
+        }
+        return;
+      }
       const goBtn = e.target.closest('[data-cb-go]');
       if (goBtn) {
         switchPage(goBtn.dataset.cbGo);

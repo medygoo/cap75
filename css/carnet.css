@@ -818,3 +818,53 @@
 .cb-saving-guide {
   border-top: 4px solid #eab308;
 }
+
+/* Boutons croix de fermeture & en-têtes de section */
+.cb-section-head,
+.cb-onboard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+.cb-section-head .cb-section-title {
+  margin: 14px 2px 9px;
+}
+.cb-onboard {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.cb-close-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--cb-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--cb-muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  flex: none;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+.cb-close-x:hover {
+  background: #ffe8e8;
+  border-color: #f3b5b5;
+  color: #b82525;
+  transform: scale(1.05);
+}
+[data-theme='dark'] .cb-close-x {
+  background: #182942;
+  border-color: #2a405f;
+  color: #b8c7da;
+}
+[data-theme='dark'] .cb-close-x:hover {
+  background: #3a1a22;
+  border-color: #9e2a35;
+  color: #ff9ba3;
+}

@@ -108,6 +108,7 @@ test.describe('Compte et connexion', () => {
 
     await page.getByLabel('Mot de passe').fill(PASSWORD);
     await page.getByRole('button', { name: 'Se connecter' }).click();
+    await page.locator('[data-action="switch-mode"][data-mode="capfin"]').first().click();
     await expect(capValue(page)).toHaveText(/500,00/);
   });
 
