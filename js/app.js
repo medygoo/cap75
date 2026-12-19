@@ -68,7 +68,10 @@
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
     eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>',
-    eyeOff: '<path d="M3 3l18 18M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.5 17.5 0 0 1-3.2 4.1M6.6 6.6C3.9 8.3 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'
+    eyeOff: '<path d="M3 3l18 18M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.5 17.5 0 0 1-3.2 4.1M6.6 6.6C3.9 8.3 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
   };
 
   // Ajoute un bouton « afficher / masquer » à chaque champ mot de passe
@@ -125,6 +128,9 @@
   ];
 
   const ui = {
+    mode: 'carnet',
+    dark: false,
+    carnetRef: null,
     view: 'dashboard',
     month: F.monthKey(F.todayISO()),
     filters: { q: '', type: 'ALL', account: 'ALL', allMonths: false },
@@ -218,7 +224,32 @@
   // ------------------------------------------------------------
   document.addEventListener('DOMContentLoaded', boot);
 
+  function applyTheme(dark) {
+    ui.dark = Boolean(dark);
+    document.documentElement.dataset.theme = ui.dark ? 'dark' : 'light';
+    try {
+      localStorage.setItem('capfin-theme', ui.dark ? 'dark' : 'light');
+    } catch {
+      /* stockage indisponible */
+    }
+  }
+
+  function showUpdateBanner(worker) {
+    if (document.getElementById('update-banner')) return;
+    const bar = document.createElement('div');
+    bar.id = 'update-banner';
+    bar.className = 'update-banner';
+    bar.setAttribute('role', 'status');
+    bar.innerHTML = '<span>Nouvelle version disponible.</span><button type="button" class="btn btn-accent btn-sm" id="update-now">Actualiser</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('#update-now').addEventListener('click', () => {
+      if (worker) worker.postMessage({ type: 'SKIP_WAITING' });
+      else location.reload();
+    });
+  }
+
   async function boot() {
+    applyTheme(localStorage.getItem('capfin-theme') === 'dark');
     // Refuse d'être affichée dans le cadre d'un autre site (protection anti-clickjacking)
     if (window.top !== window.self) {
       document.body.innerHTML = '';
@@ -247,7 +278,11 @@
       }
     });
     D.on('change', (item) => {
-      if (item && item.op === 'reload' && ui.session) renderView();
+      if (!ui.session) return;
+      if (item && item.op === 'reload') {
+        if (ui.mode === 'capfin') renderView();
+        else if (ui.carnetRef) ui.carnetRef.render();
+      }
     });
 
     D.onAuthChange((event, session) => {
@@ -313,15 +348,22 @@
 
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      location.reload();
+    });
     navigator.serviceWorker
       .register('./sw.js')
       .then((reg) => {
+        if (reg.waiting) showUpdateBanner(reg.waiting);
         reg.addEventListener('updatefound', () => {
           const w = reg.installing;
           if (!w) return;
           w.addEventListener('statechange', () => {
             if (w.state === 'installed' && navigator.serviceWorker.controller) {
-              toast('Une nouvelle version de CAP FIN est prête. Rechargez la page pour l’utiliser.', 'success', 8000);
+              showUpdateBanner(w);
             }
           });
         });
@@ -379,6 +421,7 @@
     if (ui.entering) return;
     ui.entering = true;
     ui.session = session;
+    ui.mode = 'carnet';
     ui.lastActivity = Date.now();
     root().innerHTML = '<div class="splash">Chargement de vos comptes…</div>';
     try {
@@ -435,8 +478,16 @@
   function handleShortcut() {
     const p = new URLSearchParams(location.search);
     const view = p.get('view');
-    if (view && VIEWS.some((v) => v.id === view)) go(view);
-    if (p.get('action') === 'new-operation') openOperationModal();
+    if (view && VIEWS.some((v) => v.id === view)) {
+      ui.mode = 'capfin';
+      renderApp();
+      go(view);
+    }
+    if (p.get('action') === 'new-operation') {
+      ui.mode = 'capfin';
+      renderApp();
+      openOperationModal();
+    }
     if (p.has('view') || p.has('action')) history.replaceState(null, '', location.pathname);
   }
 
@@ -539,13 +590,22 @@
     };
     root().innerHTML = `
       <div class="auth">
+        <div class="auth-mobile-head">
+          <span class="brand-mark">${BRAND}<small class="brand-by">By DOXTEHAD</small></span>
+          <p class="auth-mobile-slogan">Cap vers une finance responsable.</p>
+        </div>
         <section class="auth-brand">
           <span class="brand-mark brand-lg">${BRAND}<small class="brand-by">By DOXTEHAD</small></span>
-          <div>
+          <div class="auth-copy">
             <h1>Cap vers une finance responsable.</h1>
-            <p>75 % pour vivre, 15 % pour vos projets, 10 % mis de côté. CAP FIN vous montre chaque mois où vous en êtes, compte par compte, en dollars comme en francs congolais.</p>
+            <p class="auth-lead">Prenez le contrôle de vos finances grâce à une gestion budgétaire simplifiée.</p>
+            <p>Avec <strong>CAP FIN</strong>, planifiez, suivez et maîtrisez votre budget, chaque mois, compte par compte, en euro, dollars et en franc congolais.</p>
+            <p class="auth-highlight">Découvrez notre orientation budgétaire <strong>75-15-10</strong>, personnalisable selon vos réalités financières.</p>
           </div>
           ${capPreview()}
+          <div class="auth-tools">
+            <button type="button" class="btn btn-converter btn-sm" data-action="open-converter">${icon('coins')}<span>Convertisseur FC ↔ $</span></button>
+          </div>
         </section>
         <section class="auth-panel"><div class="auth-card">${cards[mode] || cards.signin}</div></section>
       </div>`;
@@ -565,7 +625,64 @@
   // ------------------------------------------------------------
   // Structure principale
   // ------------------------------------------------------------
+  function cdfRate() {
+    return Number((S.profile && S.profile.rates && S.profile.rates.CDF) || localStorage.getItem('capfin-cdf-rate') || 2850) || 2850;
+  }
+
+  function setDisplayCurrency(nextCur) {
+    const cur = ['USD', 'CDF', 'EUR'].includes(nextCur) ? nextCur : 'USD';
+    localStorage.setItem('capfin-display-currency', cur);
+    if (S.profile && S.profile.base_currency !== cur) {
+      D.save('profiles', Object.assign({}, S.profile, { base_currency: cur }));
+    }
+    if (ui.mode === 'carnet') {
+      renderApp();
+    } else {
+      $$('[data-action="set-currency"]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.currency === cur);
+        b.setAttribute('aria-pressed', String(b.dataset.currency === cur));
+      });
+      renderView();
+    }
+  }
+
+  function promoTickerHTML() {
+    if (sessionStorage.getItem('capfin-ticker-closed') === '1') return '';
+    const items =
+      '<span><strong>CAP FIN</strong> · Cap vers une finance responsable.</span>' +
+      '<span class="ticker-sep">✦</span>' +
+      '<span>Prenez le contrôle de vos finances grâce à une gestion budgétaire simplifiée.</span>' +
+      '<span class="ticker-sep">✦</span>' +
+      '<span>Planifiez, suivez et maîtrisez votre budget chaque mois, compte par compte, en €, $ et FC.</span>' +
+      '<span class="ticker-sep">✦</span>' +
+      '<span>Orientation budgétaire <strong>75-15-10</strong>, personnalisable selon vos réalités financières.</span>' +
+      '<span class="ticker-sep">✦</span>';
+    return `
+      <div class="promo-ticker" id="promo-ticker" role="region" aria-label="Présentation CAP FIN">
+        <div class="ticker-viewport">
+          <div class="ticker-track">${items}${items}</div>
+        </div>
+        <button type="button" class="ticker-close" data-action="close-ticker" aria-label="Masquer le bandeau">×</button>
+      </div>`;
+  }
+
   function renderApp() {
+    const cur = ['USD', 'CDF', 'EUR'].includes(base()) ? base() : 'USD';
+    if (ui.mode === 'carnet' && window.CapFinCarnet) {
+      ui.carnetRef = window.CapFinCarnet.mount(root(), {
+        userId: (ui.session && ui.session.user && ui.session.user.id) || 'default',
+        displayCurrency: cur,
+        rates: (S.profile && S.profile.rates) || { USD: 1, CDF: cdfRate(), EUR: 0.92 },
+        dark: ui.dark,
+        tickerHTML: promoTickerHTML(),
+        openModal,
+        closeModal,
+        confirmBox,
+        toast
+      });
+      return;
+    }
+    ui.carnetRef = null;
     const name = (S.profile && S.profile.display_name) || emailName();
     const email = (ui.session && ui.session.user && ui.session.user.email) || '';
     root().innerHTML = `
@@ -576,6 +693,8 @@
             ${VIEWS.map((v) => `<button class="nav-item" data-action="go" data-view="${v.id}">${icon(v.icon)}<span>${v.label}</span></button>`).join('')}
           </nav>
           <div class="sidebar-foot">
+            <button class="btn btn-carnet btn-sm" data-action="switch-mode" data-mode="carnet">${icon('book')}<span>Carnet de Budget</span></button>
+            <button class="btn btn-converter btn-sm" data-action="open-converter">${icon('coins')}<span>Convertisseur FC ↔ $</span></button>
             <div class="user-chip"><span class="avatar">${esc(name.charAt(0).toUpperCase())}</span><div><strong>${esc(name)}</strong><small>${esc(email)}</small></div></div>
             <button class="btn btn-ghost btn-sm" data-action="signout">${icon('logout')} Se déconnecter</button>
           </div>
@@ -584,6 +703,17 @@
           <header class="topbar">
             <h1 id="view-title"></h1>
             <span class="sync" id="sync-badge"></span>
+            <div class="mode-pill" role="tablist" aria-label="Choisir l'espace">
+              <button type="button" class="mode-opt" data-action="switch-mode" data-mode="carnet" aria-selected="false">Carnet</button>
+              <button type="button" class="mode-opt active" aria-selected="true">CAP FIN</button>
+            </div>
+            <div class="cur-switch" role="group" aria-label="Devise d'affichage">
+              <button type="button" class="cur-opt ${cur === 'USD' ? 'active' : ''}" data-action="set-currency" data-currency="USD" aria-pressed="${cur === 'USD'}">$</button>
+              <button type="button" class="cur-opt ${cur === 'CDF' ? 'active' : ''}" data-action="set-currency" data-currency="CDF" aria-pressed="${cur === 'CDF'}">FC</button>
+              <button type="button" class="cur-opt ${cur === 'EUR' ? 'active' : ''}" data-action="set-currency" data-currency="EUR" aria-pressed="${cur === 'EUR'}">€</button>
+            </div>
+            <button class="btn btn-converter btn-sm" data-action="open-converter" aria-label="Convertisseur FC, Dollars et Euros">${icon('coins')}<span class="hide-sm">FC ↔ $</span></button>
+            <button class="icon-btn theme-btn" data-action="toggle-theme" aria-label="${ui.dark ? 'Mode clair' : 'Mode sombre'}" title="${ui.dark ? 'Mode clair' : 'Mode sombre'}">${icon(ui.dark ? 'sun' : 'moon')}</button>
             <div class="month-nav" id="month-nav">
               <button data-action="month" data-delta="-1" aria-label="Mois précédent">‹</button>
               <span class="month-label" id="month-label"></span>
@@ -591,6 +721,7 @@
             </div>
             <button class="btn btn-accent" data-action="new-operation">${icon('plus')}<span class="hide-sm">Nouvelle opération</span></button>
           </header>
+          ${promoTickerHTML()}
           <main class="content" id="view"></main>
         </div>
       </div>
@@ -608,10 +739,154 @@
       <div class="modal-card small">
         <div class="modal-head"><h2>${esc(name)}</h2><button class="icon-btn" data-action="close-modal" aria-label="Fermer">${icon('close')}</button></div>
         <nav class="more-menu" aria-label="Toutes les sections">
+          <button class="nav-item" data-action="switch-mode" data-mode="carnet">${icon('book')}<span>Carnet de Budget</span></button>
+          <button class="nav-item" data-action="open-converter">${icon('coins')}<span>Convertisseur FC ↔ $</span></button>
           ${VIEWS.map((v) => `<button class="nav-item" data-action="go" data-view="${v.id}" ${v.id === ui.view ? 'aria-current="page"' : ''}>${icon(v.icon)}<span>${v.label}</span></button>`).join('')}
           <button class="nav-item" data-action="signout">${icon('logout')}<span>Se déconnecter</span></button>
         </nav>
       </div>`);
+  }
+
+  function openConverterModal() {
+    const savedRate = cdfRate();
+    const eurRate = Number((S.profile && S.profile.rates && S.profile.rates.EUR) || 0.92) || 0.92;
+    const fmtNum = (n, dec) =>
+      Number.isFinite(n)
+        ? n.toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec }).replace(/\u00a0/g, ' ')
+        : '0';
+
+    openModal(
+      `
+      <div class="modal-card small conv-modal">
+        <div class="modal-head">
+          <h2>${icon('coins')} Convertisseur FC ↔ $ ↔ €</h2>
+          <button class="icon-btn" data-action="close-modal" aria-label="Fermer">${icon('close')}</button>
+        </div>
+        <div class="conv-rate-row">
+          <label class="field">
+            <span>Taux (1 $ USD en FC)</span>
+            <input class="input" id="conv-rate" type="number" min="1" step="1" value="${esc(savedRate)}">
+          </label>
+          ${ui.session ? '<button type="button" class="btn btn-ghost btn-sm" id="conv-save-rate">Enregistrer le taux</button>' : ''}
+        </div>
+        <div class="conv-fields">
+          <label class="field">
+            <span>Dollars ($ USD)</span>
+            <input class="input conv-input" id="conv-usd" type="number" min="0" step="0.01" placeholder="Ex. 100" value="100">
+          </label>
+          <label class="field">
+            <span>Francs congolais (FC)</span>
+            <input class="input conv-input" id="conv-cdf" type="number" min="0" step="1" placeholder="Ex. 285000" value="${Math.round(100 * savedRate)}">
+          </label>
+          <label class="field">
+            <span>Euros (€ EUR)</span>
+            <input class="input conv-input" id="conv-eur" type="number" min="0" step="0.01" placeholder="Ex. 92" value="${Math.round(100 * eurRate * 100) / 100}">
+          </label>
+        </div>
+        <div class="conv-result" id="conv-summary">100,00 $ = ${fmtNum(100 * savedRate, 0)} FC · ${fmtNum(100 * eurRate, 2)} €</div>
+        <div class="conv-chips">
+          <button type="button" class="conv-chip" data-usd="10">10 $</button>
+          <button type="button" class="conv-chip" data-usd="50">50 $</button>
+          <button type="button" class="conv-chip" data-usd="100">100 $</button>
+          <button type="button" class="conv-chip" data-cdf="50000">50 000 FC</button>
+          <button type="button" class="conv-chip" data-cdf="100000">100 000 FC</button>
+          <button type="button" class="conv-chip" data-eur="50">50 €</button>
+        </div>
+      </div>`,
+      (wrap) => {
+        const rateEl = $('#conv-rate', wrap);
+        const usdEl = $('#conv-usd', wrap);
+        const cdfEl = $('#conv-cdf', wrap);
+        const eurEl = $('#conv-eur', wrap);
+        const sumEl = $('#conv-summary', wrap);
+        const saveBtn = $('#conv-save-rate', wrap);
+        let lastEdited = 'usd';
+
+        const getRate = () => {
+          const r = Number(rateEl.value);
+          return r > 0 ? r : savedRate;
+        };
+
+        const renderSummary = (u, c, e) => {
+          sumEl.textContent = `${fmtNum(u, 2)} $ = ${fmtNum(Math.round(c), 0)} FC · ${fmtNum(e, 2)} €`;
+        };
+
+        const updateFromUsd = () => {
+          lastEdited = 'usd';
+          const u = Number(usdEl.value) || 0;
+          const r = getRate();
+          const c = u * r;
+          const e = u * eurRate;
+          cdfEl.value = u ? String(Math.round(c)) : '';
+          eurEl.value = u ? String(Math.round(e * 100) / 100) : '';
+          renderSummary(u, c, e);
+        };
+
+        const updateFromCdf = () => {
+          lastEdited = 'cdf';
+          const c = Number(cdfEl.value) || 0;
+          const r = getRate();
+          const u = c / r;
+          const e = u * eurRate;
+          usdEl.value = c ? String(Math.round(u * 100) / 100) : '';
+          eurEl.value = c ? String(Math.round(e * 100) / 100) : '';
+          renderSummary(u, c, e);
+        };
+
+        const updateFromEur = () => {
+          lastEdited = 'eur';
+          const e = Number(eurEl.value) || 0;
+          const r = getRate();
+          const u = e / eurRate;
+          const c = u * r;
+          usdEl.value = e ? String(Math.round(u * 100) / 100) : '';
+          cdfEl.value = e ? String(Math.round(c)) : '';
+          renderSummary(u, c, e);
+        };
+
+        usdEl.addEventListener('input', updateFromUsd);
+        cdfEl.addEventListener('input', updateFromCdf);
+        eurEl.addEventListener('input', updateFromEur);
+        rateEl.addEventListener('input', () => {
+          const r = Number(rateEl.value);
+          if (r > 0) localStorage.setItem('capfin-cdf-rate', String(r));
+          if (lastEdited === 'cdf') updateFromCdf();
+          else if (lastEdited === 'eur') updateFromEur();
+          else updateFromUsd();
+        });
+
+        $$('.conv-chip', wrap).forEach((chip) => {
+          chip.addEventListener('click', () => {
+            if (chip.dataset.usd) {
+              usdEl.value = chip.dataset.usd;
+              updateFromUsd();
+            } else if (chip.dataset.cdf) {
+              cdfEl.value = chip.dataset.cdf;
+              updateFromCdf();
+            } else if (chip.dataset.eur) {
+              eurEl.value = chip.dataset.eur;
+              updateFromEur();
+            }
+          });
+        });
+
+        if (saveBtn) {
+          saveBtn.addEventListener('click', () => {
+            const r = Number(rateEl.value);
+            if (!(r > 100 && r < 1e6)) {
+              toast('Saisissez un taux valide (ex. 2850).', 'warning');
+              return;
+            }
+            localStorage.setItem('capfin-cdf-rate', String(r));
+            const nextRates = Object.assign({}, (S.profile && S.profile.rates) || { USD: 1, EUR: eurRate }, { CDF: r });
+            D.save('profiles', Object.assign({}, S.profile, { rates: nextRates }));
+            toast(`Taux enregistré : 1 $ = ${fmtNum(r, 0)} FC`, 'success');
+            if (ui.mode === 'carnet') renderApp();
+            else renderView();
+          });
+        }
+      }
+    );
   }
 
   function go(view) {
@@ -1979,6 +2254,26 @@
         }
         return renderAuth();
       case 'signout': return doSignOut();
+      case 'switch-mode': {
+        ui.mode = el.dataset.mode === 'capfin' ? 'capfin' : 'carnet';
+        closeModal();
+        renderApp();
+        window.scrollTo(0, 0);
+        return;
+      }
+      case 'open-converter': return openConverterModal();
+      case 'set-currency': return setDisplayCurrency(el.dataset.currency);
+      case 'toggle-theme': {
+        applyTheme(!ui.dark);
+        if (ui.session) renderApp();
+        return;
+      }
+      case 'close-ticker': {
+        sessionStorage.setItem('capfin-ticker-closed', '1');
+        const tk = document.getElementById('promo-ticker');
+        if (tk) tk.remove();
+        return;
+      }
       case 'new-operation': return openOperationModal();
       case 'edit-operation': return openOperationModal(id);
       case 'duplicate-operation': {

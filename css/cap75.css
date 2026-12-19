@@ -483,3 +483,475 @@ a { color: var(--proj); }
   .print-report .kpis div { border: 1px solid #ccc; padding: 8px; }
   .print-report .kpis strong { display: block; font-size: 15px; }
 }
+
+
+/* Bouton de bascule vers Carnet de Budget */
+.btn-carnet {
+  background: #082b59;
+  color: #f8d66d;
+  border: 1px solid #f5c542;
+  font-weight: 700;
+}
+.btn-carnet:hover {
+  background: #0d3a75;
+  color: #fff;
+}
+.sidebar .btn-carnet {
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+/* Bouton Convertisseur FC <-> $ */
+.btn-converter {
+  background: rgba(245, 197, 66, 0.14);
+  color: #0c2e53;
+  border: 1px solid #e2b13c;
+  font-weight: 700;
+}
+.btn-converter:hover {
+  background: #f5c542;
+  color: #082b59;
+}
+.auth-brand .btn-converter {
+  background: rgba(245, 197, 66, 0.18);
+  color: #f8d66d;
+  border-color: rgba(245, 197, 66, 0.55);
+}
+.auth-brand .btn-converter:hover {
+  background: #f5c542;
+  color: #082b59;
+}
+.sidebar .btn-converter {
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 10px;
+  background: rgba(245, 197, 66, 0.14);
+  color: #f8d66d;
+}
+.sidebar .btn-converter:hover {
+  background: #f5c542;
+  color: #082b59;
+}
+
+/* Page d'accueil enrichie */
+.auth-copy p {
+  margin: 10px 0;
+  line-height: 1.55;
+}
+.auth-lead {
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+}
+.auth-highlight {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(245, 197, 66, 0.14);
+  border-left: 3px solid #f5c542;
+  color: #f8e39a;
+}
+.auth-tools {
+  margin-top: 14px;
+}
+
+/* Modale Convertisseur FC <-> $ */
+.conv-modal .modal-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.conv-rate-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.conv-rate-row .field {
+  flex: 1;
+}
+.conv-fields {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.conv-input {
+  font-size: 18px;
+  font-weight: 700;
+}
+.conv-arrow {
+  text-align: center;
+  font-size: 18px;
+  color: #1261b5;
+  font-weight: 800;
+  line-height: 1;
+}
+.conv-result {
+  text-align: center;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #082b59, #12488a);
+  color: #f8d66d;
+  font-size: 17px;
+  font-weight: 800;
+  margin-bottom: 12px;
+  letter-spacing: 0.2px;
+}
+.conv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.conv-chip {
+  border: 1px solid #d4dfee;
+  background: #f3f6fb;
+  color: #0c2e53;
+  border-radius: 99px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.conv-chip:hover {
+  background: #edf4ff;
+  border-color: #1261b5;
+  transform: translateY(-1px);
+}
+
+/* Harmonie visuelle et animations fluides */
+@keyframes capFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes capModalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.content > *,
+.auth-card,
+.auth-brand > * {
+  animation: capFadeUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.modal-card {
+  animation: capModalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.card,
+.kpi,
+.stat-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.card:hover,
+.kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(12, 46, 83, 0.08);
+}
+.btn {
+  transition: transform 0.14s ease, filter 0.14s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.cap-band i,
+.bar span {
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content > *,
+  .auth-card,
+  .auth-brand > *,
+  .modal-card {
+    animation: none !important;
+  }
+  .card,
+  .kpi,
+  .btn,
+  .cap-band i,
+  .bar span {
+    transition: none !important;
+  }
+}
+
+/* Sélecteur rapide de devise ($ | FC) */
+.cur-switch {
+  display: inline-flex;
+  align-items: center;
+  background: #eaf0f8;
+  border: 1px solid #cfdbe9;
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
+}
+.cur-opt {
+  border: 0;
+  background: transparent;
+  color: #355070;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.cur-opt.active {
+  background: #082b59;
+  color: #f8d66d;
+  box-shadow: 0 2px 6px rgba(8, 43, 89, 0.22);
+}
+
+/* === Pack 1–3 : Bascule segmentée, Bannière de mise à jour & Mode Sombre === */
+.mode-pill {
+  display: inline-flex;
+  align-items: center;
+  background: #eaf0f8;
+  border: 1px solid #cfdbe9;
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
+}
+.mode-opt {
+  border: 0;
+  background: transparent;
+  color: #355070;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.mode-opt.active {
+  background: #082b59;
+  color: #f8d66d;
+  box-shadow: 0 2px 6px rgba(8, 43, 89, 0.22);
+}
+
+.update-banner {
+  position: fixed;
+  bottom: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #082b59;
+  color: #fff;
+  border: 1px solid #f5c542;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Mode sombre CAP FIN */
+[data-theme='dark'] body {
+  background: #0b1422;
+  color: #e8eef7;
+}
+[data-theme='dark'] .topbar,
+[data-theme='dark'] .tabbar,
+[data-theme='dark'] .card,
+[data-theme='dark'] .modal-card,
+[data-theme='dark'] .auth-card {
+  background: #121f33;
+  color: #e8eef7;
+  border-color: #21344f;
+}
+[data-theme='dark'] .input,
+[data-theme='dark'] .select {
+  background: #0d1828;
+  color: #e8eef7;
+  border-color: #2a405f;
+}
+[data-theme='dark'] .muted,
+[data-theme='dark'] .sub {
+  color: #98a9be;
+}
+[data-theme='dark'] .cur-switch,
+[data-theme='dark'] .mode-pill {
+  background: #1a2c47;
+  border-color: #2a405f;
+}
+[data-theme='dark'] .cur-opt,
+[data-theme='dark'] .mode-opt {
+  color: #b7c8de;
+}
+[data-theme='dark'] .cur-opt.active,
+[data-theme='dark'] .mode-opt.active {
+  background: #f5c542;
+  color: #082b59;
+}
+[data-theme='dark'] .conv-chip {
+  background: #1b2f4d;
+  border-color: #2a405f;
+  color: #dbe8f8;
+}
+[data-theme='dark'] .btn-converter {
+  background: rgba(245, 197, 66, 0.16);
+  color: #f8d66d;
+}
+
+/* === Écran de connexion stable sur mobile (sans rien supprimer) === */
+.auth-mobile-head {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .auth {
+    display: flex !important;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .auth-mobile-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+    padding: 18px 18px 14px;
+    background: linear-gradient(135deg, #082b59 0%, #0f3f7a 100%);
+    color: #fff;
+    border-bottom: 3px solid #f5c542;
+    order: 1;
+  }
+  .auth-mobile-slogan {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: #f8d66d;
+    font-weight: 700;
+  }
+  .auth-panel {
+    order: 2;
+    padding: 16px 14px 20px !important;
+  }
+  .auth-brand {
+    order: 3;
+    padding: 22px 18px 30px !important;
+  }
+  .auth-brand .brand-lg {
+    display: none;
+  }
+}
+
+/* === Bandeau publicitaire défilant (CAP FIN + Carnet de Budget) === */
+.promo-ticker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(90deg, #082b59 0%, #0e3c76 50%, #082b59 100%);
+  color: #e9f1fb;
+  border-bottom: 1px solid rgba(245, 197, 66, 0.35);
+  padding: 7px 10px;
+  font-size: 12.5px;
+  overflow: hidden;
+}
+
+.ticker-viewport {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+}
+
+.ticker-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  padding-left: 12px;
+  animation: capTicker 34s linear infinite;
+  will-change: transform;
+}
+
+.promo-ticker:hover .ticker-track,
+.promo-ticker:active .ticker-track {
+  animation-play-state: paused;
+}
+
+.ticker-track strong {
+  color: #f8d66d;
+}
+
+.ticker-sep {
+  color: #f5c542;
+  opacity: 0.85;
+}
+
+.ticker-close {
+  flex: none;
+  border: 0;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8d66d;
+  width: 24px;
+  height: 24px;
+  border-radius: 99px;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ticker-close:hover {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+
+@keyframes capTicker {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+}
+
+@media print {
+  .promo-ticker {
+    display: none !important;
+  }
+}
+
+/* Contraste mode sombre : boutons secondaires & sélecteur de mois */
+[data-theme='dark'] .btn-ghost {
+  background: #1b2f4d;
+  color: #e8eef7;
+  border-color: #2e486d;
+}
+[data-theme='dark'] .btn-ghost:hover {
+  background: #253f66;
+  color: #fff;
+}
+[data-theme='dark'] .month-nav {
+  background: #1a2c47;
+  border-color: #2a405f;
+  color: #e8eef7;
+}
+[data-theme='dark'] .month-nav button,
+[data-theme='dark'] .month-label {
+  color: #e8eef7;
+}

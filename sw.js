@@ -6,17 +6,19 @@
      hors ligne sont gérées par l'appli (cache local + file d'attente).
    ============================================================ */
 
-const VERSION = 'cap75-v3.4.0';
+const VERSION = 'cap75-v3.8.0';
 const SHELL = [
   './',
   './index.html',
   './offline.html',
   './manifest.json',
   './css/cap75.css',
+  './css/carnet.css',
   './js/vendor/supabase.js',
   './js/config.js',
   './js/finance.js',
   './js/data.js',
+  './js/carnet.js',
   './js/app.js',
   // Les grandes icônes (512 px) ne servent qu'à l'installation : pas de préchargement
   './icons/logo-mark.png',

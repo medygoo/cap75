@@ -22,8 +22,9 @@ const minify = (rel, loader) => {
   writeFileSync(file, code);
   console.log(`${rel} : ${Math.round(before / 1024)} Ko → ${Math.round(code.length / 1024)} Ko`);
 };
-['js/app.js', 'js/data.js', 'js/finance.js', 'js/config.js', 'sw.js'].forEach((f) => minify(f, 'js'));
+['js/app.js', 'js/carnet.js', 'js/data.js', 'js/finance.js', 'js/config.js', 'sw.js'].forEach((f) => minify(f, 'js'));
 minify('css/cap75.css', 'css');
+minify('css/carnet.css', 'css');
 
 // Numéro de version dans les liens (app.js?v=3.2.1) : une mise à jour est prise
 // immédiatement, même si l'ancien fichier est encore en cache sur le téléphone.
@@ -46,12 +47,14 @@ writeFileSync(
     '  X-Content-Type-Options: nosniff',
     '  Referrer-Policy: no-referrer',
     '  X-Frame-Options: DENY',
+    '  Strict-Transport-Security: max-age=31536000; includeSubDomains',
+    '  Cross-Origin-Opener-Policy: same-origin',
     '  Permissions-Policy: camera=(), microphone=(), geolocation=()',
     '',
     '/sw.js',
     '  Cache-Control: no-cache',
     '',
-    ...['app', 'data', 'finance', 'config'].flatMap((n) => [
+    ...['app', 'carnet', 'data', 'finance', 'config'].flatMap((n) => [
       `/js/${n}.js`,
       '  Cache-Control: public, max-age=2592000, immutable',
       ''
