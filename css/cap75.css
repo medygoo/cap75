@@ -1256,3 +1256,34 @@ a { color: var(--proj); }
     font-size: 11px;
   }
 }
+
+/* === Lisibilité renforcée des textes sur le tableau de bord CAP FIN === */
+.stats-vertical .stat .label {
+  font-size: 15px;
+  font-weight: 700;
+}
+.stats-vertical .stat .value {
+  font-size: 26px;
+}
+.stat-badge {
+  font-size: 12.5px;
+}
+.stat-meta {
+  font-size: 13.5px;
+}
+.cap-legend .name {
+  font-size: 15px;
+}
+.cap-legend .fig {
+  font-size: 16.5px;
+}
+.cap-legend .hint {
+  font-size: 13.5px;
+}
+.panel-head h2 {
+  font-size: 18px;
+}
+.mini-accounts .line,
+.list-item .title {
+  font-size: 15px;
+}

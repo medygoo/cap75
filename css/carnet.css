@@ -868,3 +868,30 @@
   border-color: #9e2a35;
   color: #ff9ba3;
 }
+
+/* === Lisibilité renforcée des textes sur le tableau de bord Carnet de Budget === */
+.cb-metric small {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.cb-metric strong {
+  font-size: 25px;
+}
+.cb-section-title {
+  font-size: 18px;
+}
+.cb-guide-head strong {
+  font-size: 15.5px;
+}
+.cb-guide-target,
+.cb-guide-message,
+.cb-alert {
+  font-size: 14px;
+}
+.cb-muted {
+  font-size: 13px;
+}
+.cb-row span,
+.cb-row strong {
+  font-size: 14.5px;
+}
