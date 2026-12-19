@@ -601,12 +601,23 @@
     root().innerHTML = `
       <div class="auth">
         <section class="auth-brand">
-          <span class="brand-mark brand-lg">${BRAND}<small class="brand-by">By DOXTEHAD</small></span>
-          <div class="auth-copy">
-            <h1>Cap vers une finance responsable.</h1>
-            <p class="auth-lead">Prenez le contrôle de vos finances grâce à une gestion budgétaire simplifiée.</p>
-            <p>Avec <strong>CAP FIN</strong>, planifiez, suivez et maîtrisez votre budget, chaque mois, compte par compte, en euro, dollars et en franc congolais.</p>
-            <p class="auth-highlight">Découvrez notre orientation budgétaire <strong>75-15-10</strong>, personnalisable selon vos réalités financières.</p>
+          <div class="auth-hero-row">
+            <div class="auth-hero-left">
+              <span class="brand-mark brand-lg">${BRAND}<small class="brand-by">By DOXTEHAD</small></span>
+              <div class="auth-copy">
+                <h1>Cap vers une finance responsable.</h1>
+                <p class="auth-lead">Prenez le contrôle de vos finances grâce à une gestion budgétaire simplifiée.</p>
+                <p>Avec <strong>CAP FIN</strong>, planifiez, suivez et maîtrisez votre budget, chaque mois, compte par compte, en euro, dollars et en franc congolais.</p>
+                <p class="auth-highlight">Découvrez notre orientation budgétaire <strong>75-15-10</strong>, personnalisable selon vos réalités financières.</p>
+              </div>
+            </div>
+            <div class="auth-logo-stage" aria-hidden="true">
+              <div class="auth-logo-ring">
+                <img src="./icons/logo-mark.png" alt="" width="128" height="128">
+              </div>
+              <span class="auth-logo-caption">CAP <b>FIN</b></span>
+              <small class="auth-logo-sub">By DOXTEHAD</small>
+            </div>
           </div>
           ${capPreview()}
           <div class="auth-tools">
