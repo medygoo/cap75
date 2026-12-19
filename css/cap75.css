@@ -1113,3 +1113,44 @@ a { color: var(--proj); }
 [data-theme='dark'] .stat-badge.epar {
   color: #fde047;
 }
+
+/* === Légende 75/15/10 : 3 lignes verticales en pleine largeur (zéro vide à droite) === */
+.cap-legend {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 8px !important;
+}
+.cap-legend .item {
+  display: grid !important;
+  grid-template-columns: minmax(96px, auto) 1fr auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.cap-legend .name {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cap-legend .hint {
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cap-legend .fig {
+  text-align: right;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .cap-legend .item {
+    grid-template-columns: 1fr auto;
+    row-gap: 2px;
+  }
+  .cap-legend .hint {
+    grid-column: 1 / -1;
+    text-align: left;
+    font-size: 11px;
+  }
+}
