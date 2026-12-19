@@ -252,7 +252,7 @@ test.describe('Comptes et devises', () => {
     await addOperation(page, { type: 'Transfert', amount: 50, account: 'Caisse (USD)', toAccount: 'M-Pesa (CDF)' });
     const mpesa = page.locator('.account', { hasText: 'M-Pesa' });
     await expect(mpesa.locator('.balance')).toHaveText(/171\s?000 FC/);
-    await expect(page.locator('.account', { hasText: 'Caisse' }).locator('.balance')).toHaveText(/150,00 \$/);
+    await expect(page.locator('.account', { hasText: 'Caisse' }).first().locator('.balance')).toHaveText(/150,00 \$/);
     // Avoir total : 150 $ + 171 000 FC / 2850 = 210 $
     await expect(page.locator('.stat.accent .value')).toHaveText(/210,00 \$/);
   });
