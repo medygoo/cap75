@@ -808,45 +808,90 @@ a { color: var(--proj); }
   color: #f8d66d;
 }
 
-/* === Écran de connexion stable sur mobile (sans rien supprimer) === */
-.auth-mobile-head {
-  display: none;
-}
-
+/* === Écran de connexion compact et stable sur mobile (disposition d'origine conservée, 0 scroll) === */
 @media (max-width: 860px) {
   .auth {
-    display: flex !important;
-    flex-direction: column;
-    min-height: 100vh;
-  }
-  .auth-mobile-head {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 4px;
-    padding: 18px 18px 14px;
-    background: linear-gradient(135deg, #082b59 0%, #0f3f7a 100%);
-    color: #fff;
-    border-bottom: 3px solid #f5c542;
-    order: 1;
-  }
-  .auth-mobile-slogan {
-    margin: 2px 0 0;
-    font-size: 13px;
-    color: #f8d66d;
-    font-weight: 700;
-  }
-  .auth-panel {
-    order: 2;
-    padding: 16px 14px 20px !important;
+    min-height: 100svh;
+    gap: 0;
   }
   .auth-brand {
-    order: 3;
-    padding: 22px 18px 30px !important;
+    padding: 12px 14px 10px !important;
+    gap: 6px !important;
   }
   .auth-brand .brand-lg {
-    display: none;
+    font-size: 16px !important;
+  }
+  .auth-brand .brand-logo {
+    width: 22px;
+    height: 22px;
+  }
+  .auth-brand h1 {
+    font-size: 15px !important;
+    line-height: 1.2 !important;
+    margin: 2px 0 4px !important;
+  }
+  .auth-copy p {
+    font-size: 11px !important;
+    line-height: 1.32 !important;
+    margin: 3px 0 !important;
+  }
+  .auth-lead {
+    font-size: 11.5px !important;
+  }
+  .auth-highlight {
+    padding: 5px 8px !important;
+    font-size: 10.5px !important;
+    border-radius: 8px !important;
+  }
+  .auth-cap {
+    margin-top: 4px !important;
+  }
+  .auth-cap .cap-band {
+    height: 8px !important;
+  }
+  .auth-cap .cap-scale {
+    font-size: 9.5px !important;
+  }
+  .auth-tools {
+    margin-top: 6px !important;
+  }
+  .auth-tools .btn {
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+  }
+  .auth-panel {
+    padding: 10px 12px 14px !important;
+  }
+  .auth-card {
+    padding: 14px 14px !important;
+    border-radius: 14px !important;
+  }
+  .auth-card h2 {
+    font-size: 17px !important;
+    margin: 0 0 2px !important;
+  }
+  .auth-card .lead {
+    font-size: 11.5px !important;
+    margin: 0 0 8px !important;
+  }
+  .auth-card .stack {
+    gap: 8px !important;
+  }
+  .auth-card .field > span {
+    font-size: 11.5px !important;
+  }
+  .auth-card .input {
+    padding: 8px 10px !important;
+    font-size: 13px !important;
+  }
+  .auth-card .btn-block {
+    padding: 9px 12px !important;
+    font-size: 13px !important;
+  }
+  .auth-card .link-btn,
+  .auth-card .auth-foot {
+    font-size: 11.5px !important;
+    margin-top: 6px !important;
   }
 }
 

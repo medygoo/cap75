@@ -598,10 +598,6 @@
     };
     root().innerHTML = `
       <div class="auth">
-        <div class="auth-mobile-head">
-          <span class="brand-mark">${BRAND}<small class="brand-by">By DOXTEHAD</small></span>
-          <p class="auth-mobile-slogan">Cap vers une finance responsable.</p>
-        </div>
         <section class="auth-brand">
           <span class="brand-mark brand-lg">${BRAND}<small class="brand-by">By DOXTEHAD</small></span>
           <div class="auth-copy">
